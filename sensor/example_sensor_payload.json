@@ -1,0 +1,10 @@
+{
+  "device_id": "VAYUNETRA_SENSOR_01",
+  "timestamp": "2026-12-01T10:00:00Z",
+  "latitude": 16.35,
+  "longitude": 81.05,
+  "pm25": 35.2,
+  "pm10": 58.4,
+  "temperature": 30.1,
+  "humidity": 62.0
+}

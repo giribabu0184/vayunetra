@@ -1,0 +1,25 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background: linear-gradient(155deg, #f3f7f6 0%, #eef5f7 50%, #f8fafc 100%);
+    color: #0f172a;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(203, 213, 225, 0.65);
+  box-shadow: 0 4px 20px -4px rgba(15, 46, 36, 0.06);
+}
+
+.leaflet-container {
+  z-index: 0;
+  border-radius: 0.75rem;
+}
