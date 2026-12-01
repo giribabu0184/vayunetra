@@ -52,25 +52,27 @@ async def generate_next_hour_prediction(
             calibration_note="Unavailable until models are trained.",
         )
 
-    # Gather recent hourly history (prefer REAL if available and not forced synthetic)
+    # Gather recent hourly history (prefer REAL if >= 6 consecutive observations exist)
     data_mode: DataMode = "SYNTHETIC"
     obs_rows: List[AirQualityObservation] = []
     if requested_mode != "synthetic":
-        obs_rows = (
+        real_rows = (
             db.query(AirQualityObservation)
             .filter(AirQualityObservation.data_mode == "REAL")
             .order_by(AirQualityObservation.timestamp.desc())
             .limit(48)
             .all()
         )
-        if len(obs_rows) >= 6:
+        if len(real_rows) >= 6:
+            obs_rows = real_rows
             data_mode = "REAL"
-
-    if not obs_rows:
-        if requested_mode == "real":
+        elif requested_mode == "real":
             return NextHourPredictionResponse(
                 status="insufficient_data",
-                message="Real-only mode requested, but insufficient historical REAL air quality observations exist.",
+                message=(
+                    f"Real-only mode requested, but only {len(real_rows)} historical REAL "
+                    "observation(s) stored (minimum 6 required for lag features)."
+                ),
                 target_latitude=lat,
                 target_longitude=lon,
                 issued_at_utc=now,
@@ -81,6 +83,25 @@ async def generate_next_hour_prediction(
                 conformal_calibrated=False,
                 calibration_note="Insufficient real input sequence.",
             )
+        else:
+            # Cold-start MIXED mode: combine synthetic baseline history with available real readings
+            seed_synthetic_observations_if_empty(db)
+            synth_rows = (
+                db.query(AirQualityObservation)
+                .filter(AirQualityObservation.data_mode == "SYNTHETIC")
+                .order_by(AirQualityObservation.timestamp.desc())
+                .limit(48)
+                .all()
+            )
+            valid_real = [r for r in real_rows if r.pm25 is not None and r.pm10 is not None]
+            if valid_real and synth_rows:
+                # Replace/anchor latest point(s) with real readings so inference reflects live levels
+                obs_rows = valid_real + synth_rows[len(valid_real):]
+                data_mode = "MIXED"
+            else:
+                obs_rows = synth_rows
+                data_mode = "SYNTHETIC"
+    else:
         seed_synthetic_observations_if_empty(db)
         obs_rows = (
             db.query(AirQualityObservation)

@@ -186,3 +186,34 @@ def test_openaq_latest_handles_sensors_id_schema_without_parameter():
 
     assert parsed["pm25"] == 41.5
     assert "timestamp" in parsed
+
+
+def test_prediction_cold_start_with_single_real_observation(client, db_session):
+    from app.models import AirQualityObservation
+
+    db_session.add(
+        AirQualityObservation(
+            station_id="OPENAQ_TEST_1",
+            station_name="Test APPCB",
+            latitude=16.2,
+            longitude=81.1,
+            distance_km=18.0,
+            timestamp=datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0),
+            pm25=34.0,
+            pm10=65.0,
+            source="openaq-v3",
+            data_mode="REAL",
+        )
+    )
+    db_session.commit()
+
+    # Auto mode should succeed in MIXED mode rather than failing with insufficient_data
+    auto_resp = client.get("/api/predictions/next-hour?mode=auto")
+    assert auto_resp.status_code == 200
+    assert auto_resp.json()["status"] == "ready"
+    assert auto_resp.json()["data_mode"] == "MIXED"
+
+    # Strict real mode must still report insufficient_data when < 6 REAL rows exist
+    real_resp = client.get("/api/predictions/next-hour?mode=real")
+    assert real_resp.status_code == 200
+    assert real_resp.json()["status"] == "insufficient_data"
