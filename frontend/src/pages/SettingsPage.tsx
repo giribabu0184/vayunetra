@@ -24,6 +24,9 @@ interface SettingsPageProps {
   mode: RequestedMode;
   onChangeMode: (mode: RequestedMode) => void;
   refreshKey: number;
+  autoRefreshMinutes: number;
+  onChangeAutoRefreshMinutes: (minutes: number) => void;
+  onRefreshNow: () => void;
   pwaInstall: {
     canInstall: boolean;
     isStandalone: boolean;
@@ -64,6 +67,9 @@ export function SettingsPage({
   mode,
   onChangeMode,
   refreshKey,
+  autoRefreshMinutes,
+  onChangeAutoRefreshMinutes,
+  onRefreshNow,
   pwaInstall,
   isOnline,
   lastSyncUtc,
@@ -293,12 +299,34 @@ export function SettingsPage({
             </select>
           </div>
 
-          <button
-            type="submit"
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition"
-          >
-            Apply Coordinates
-          </button>
+          <div>
+            <label className="block text-xs text-slate-500 mb-1">Auto-Refresh Interval</label>
+            <select
+              value={autoRefreshMinutes}
+              onChange={(e) => onChangeAutoRefreshMinutes(Number(e.target.value))}
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm bg-white text-slate-900"
+            >
+              <option value={0}>Manual Refresh Only</option>
+              <option value={5}>Every 5 Minutes (when online)</option>
+              <option value={15}>Every 15 Minutes (when online)</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="submit"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition"
+            >
+              Apply Coordinates
+            </button>
+            <button
+              type="button"
+              onClick={onRefreshNow}
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition"
+            >
+              Refresh Data Now
+            </button>
+          </div>
 
           {savedMsg && (
             <p className="text-xs text-teal-700 font-medium flex items-center gap-1">

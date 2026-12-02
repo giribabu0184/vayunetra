@@ -52,17 +52,45 @@ const DEFAULT_LOCATION: LocationConfig = {
   longitude: 81.05,
 };
 
+function getInitialRefreshMinutes(): number {
+  try {
+    const raw = window.localStorage.getItem('vayunetra_auto_refresh_min');
+    const parsed = Number(raw);
+    return parsed === 5 || parsed === 15 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function App() {
   const [activePage, setActivePage] = useState<PageId>(getInitialPage);
   const [location, setLocation] = useState<LocationConfig>(DEFAULT_LOCATION);
   const [mode, setMode] = useState<RequestedMode>('auto');
   const [effectiveDataMode, setEffectiveDataMode] = useState<DataMode | undefined>(undefined);
   const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [autoRefreshMinutes, setAutoRefreshMinutes] = useState<number>(getInitialRefreshMinutes);
   const [applySwUpdate, setApplySwUpdate] = useState<(() => void) | null>(null);
   const applyUpdateRef = useRef<(() => void) | null>(null);
 
   const { isOnline, lastSyncUtc } = useNetworkStatus();
   const pwaInstall = usePwaInstall();
+
+  const handleChangeAutoRefresh = useCallback((minutes: number) => {
+    setAutoRefreshMinutes(minutes);
+    try {
+      window.localStorage.setItem('vayunetra_auto_refresh_min', String(minutes));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (autoRefreshMinutes <= 0 || !isOnline) return;
+    const id = window.setInterval(() => {
+      setRefreshKey((k) => k + 1);
+    }, autoRefreshMinutes * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, [autoRefreshMinutes, isOnline]);
 
   const navigate = useCallback((page: PageId) => {
     setActivePage((prev) => {
@@ -159,6 +187,9 @@ export function App() {
             mode={mode}
             onChangeMode={setMode}
             refreshKey={refreshKey}
+            autoRefreshMinutes={autoRefreshMinutes}
+            onChangeAutoRefreshMinutes={handleChangeAutoRefresh}
+            onRefreshNow={triggerRefresh}
             pwaInstall={pwaInstall}
             isOnline={isOnline}
             lastSyncUtc={lastSyncUtc}
