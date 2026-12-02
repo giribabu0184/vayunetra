@@ -249,7 +249,7 @@ export function SettingsPage({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm text-slate-900"
             />
           </div>
 
@@ -263,7 +263,7 @@ export function SettingsPage({
                 max={90}
                 value={lat}
                 onChange={(e) => setLat(Number(e.target.value))}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm text-slate-900"
               />
             </div>
             <div>
@@ -275,7 +275,7 @@ export function SettingsPage({
                 max={180}
                 value={lon}
                 onChange={(e) => setLon(Number(e.target.value))}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm text-slate-900"
               />
             </div>
           </div>
@@ -285,7 +285,7 @@ export function SettingsPage({
             <select
               value={mode}
               onChange={(e) => onChangeMode(e.target.value as RequestedMode)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm bg-white text-slate-900"
             >
               <option value="auto">Auto (Live External APIs + Explicit Fallback)</option>
               <option value="real">Real Only (Strict External Sources)</option>

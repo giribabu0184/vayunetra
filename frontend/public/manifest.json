@@ -1,29 +1,30 @@
 {
-  "name": "VayuNetra",
+  "id": "/",
+  "name": "VayuNetra — Air Quality & Preventive Health",
   "short_name": "VayuNetra",
-  "description": "Intelligent Air Quality Monitoring, Next-Hour Conformal Prediction & Preventive Respiratory Guidance",
-  "display": "standalone",
-  "orientation": "portrait",
+  "description": "Location-aware air quality prediction, conformal uncertainty tracking, preventive respiratory guidance (PneCare), low-exposure routes, and sensor validation for Gudlavalleru Centre.",
   "start_url": "/",
   "scope": "/",
-  "theme_color": "#0f172a",
+  "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "categories": ["weather", "health", "utilities"],
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-512.png",
+      "src": "/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

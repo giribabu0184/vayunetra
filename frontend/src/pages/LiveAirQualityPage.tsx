@@ -69,17 +69,17 @@ export function LiveAirQualityPage({ location, mode, refreshKey }: LiveAirQualit
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Station Map */}
-        <div className="glass-card rounded-2xl p-4 lg:col-span-2">
-          <div className="flex items-center justify-between mb-3">
+        <div className="glass-card rounded-2xl p-4 lg:col-span-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-teal-600" />
-              Monitoring Station Map (Search radius: {current.search_radius_km.toFixed(0)} km)
+              <MapPin className="w-4 h-4 text-teal-600 shrink-0" />
+              <span>Monitoring Station Map (Radius: {current.search_radius_km.toFixed(0)} km)</span>
             </h3>
             <span className="text-xs text-slate-500">
               {current.nearest_stations.length} verified station(s)
             </span>
           </div>
-          <div className="h-80 w-full overflow-hidden rounded-xl border border-slate-200">
+          <div className="h-[280px] sm:h-[380px] w-full overflow-hidden rounded-xl border border-slate-200">
             <MapContainer
               center={[current.latitude, current.longitude]}
               zoom={10}
@@ -165,35 +165,37 @@ export function LiveAirQualityPage({ location, mode, refreshKey }: LiveAirQualit
       </div>
 
       {/* Station Table */}
-      <div className="glass-card rounded-2xl p-5 overflow-x-auto">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
         <h3 className="text-sm font-semibold text-slate-900 mb-3">
           Discovered Monitoring Stations
         </h3>
         {current.nearest_stations.length > 0 ? (
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-4">Station</th>
-                <th className="py-2 pr-4">Source</th>
-                <th className="py-2 pr-4">Distance (km)</th>
-                <th className="py-2 pr-4">PM2.5 (µg/m³)</th>
-                <th className="py-2 pr-4">PM10 (µg/m³)</th>
-                <th className="py-2">Last Observed</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {current.nearest_stations.map((st) => (
-                <tr key={st.station_id}>
-                  <td className="py-2.5 pr-4 font-medium text-slate-800">{st.name}</td>
-                  <td className="py-2.5 pr-4 text-slate-600">{st.source}</td>
-                  <td className="py-2.5 pr-4">{st.distance_km.toFixed(1)} km</td>
-                  <td className="py-2.5 pr-4 font-semibold">{st.pm25 ?? '—'}</td>
-                  <td className="py-2.5 pr-4">{st.pm10 ?? '—'}</td>
-                  <td className="py-2.5 text-slate-500">{formatUtcToLocal(st.last_observed_at)}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 pr-4">Station</th>
+                  <th className="py-2 pr-4">Source</th>
+                  <th className="py-2 pr-4">Distance (km)</th>
+                  <th className="py-2 pr-4">PM2.5 (µg/m³)</th>
+                  <th className="py-2 pr-4">PM10 (µg/m³)</th>
+                  <th className="py-2">Last Observed</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {current.nearest_stations.map((st) => (
+                  <tr key={st.station_id}>
+                    <td className="py-2.5 pr-4 font-medium text-slate-800">{st.name}</td>
+                    <td className="py-2.5 pr-4 text-slate-600">{st.source}</td>
+                    <td className="py-2.5 pr-4">{st.distance_km.toFixed(1)} km</td>
+                    <td className="py-2.5 pr-4 font-semibold">{st.pm25 ?? '—'}</td>
+                    <td className="py-2.5 pr-4">{st.pm10 ?? '—'}</td>
+                    <td className="py-2.5 text-slate-500">{formatUtcToLocal(st.last_observed_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <p className="text-xs text-slate-600">
             No live monitoring stations were returned for this search radius. Configure{' '}
@@ -204,11 +206,11 @@ export function LiveAirQualityPage({ location, mode, refreshKey }: LiveAirQualit
       </div>
 
       {/* Historical Chart */}
-      <div className="glass-card rounded-2xl p-5">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
         <h3 className="text-sm font-semibold text-slate-900 mb-3">
           72-Hour Pollutant History ({l2 ? 'Loading...' : history?.data_mode ?? current.data_mode})
         </h3>
-        <div className="h-72">
+        <div className="h-[240px] sm:h-[280px] w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={historyRows}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />

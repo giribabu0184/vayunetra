@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { InstallBanner } from './components/InstallBanner';
+import { InstallAppBanner } from './components/InstallAppBanner';
 import { LoadingState } from './components/StateViews';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 import { usePwaInstall } from './hooks/usePwaInstall';
@@ -118,7 +118,7 @@ export function App() {
       swUpdateAvailable={Boolean(applySwUpdate)}
       onApplySwUpdate={() => applyUpdateRef.current?.()}
     >
-      <InstallBanner
+      <InstallAppBanner
         canInstall={pwaInstall.canInstall}
         isStandalone={pwaInstall.isStandalone}
         isIosSafari={pwaInstall.isIosSafari}

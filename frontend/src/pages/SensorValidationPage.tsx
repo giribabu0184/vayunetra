@@ -142,15 +142,15 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Test Sensor Payload Ingestion Form */}
-        <form onSubmit={handleIngest} className="glass-card rounded-2xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900">Ingest Sensor Reading (`POST /api/sensors/ingest`)</h3>
+        <form onSubmit={handleIngest} className="glass-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+          <h3 className="text-sm font-semibold text-slate-900">Ingest Prototype Sensor Reading</h3>
           <div>
             <label className="block text-xs text-slate-500 mb-1">Device ID</label>
             <input
               type="text"
               value={deviceId}
               onChange={(e) => setDeviceId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-1.5 text-base sm:text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-2.5">
@@ -161,7 +161,7 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
                 step="0.1"
                 value={pm25}
                 onChange={(e) => setPm25(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-1.5 text-base sm:text-sm"
               />
             </div>
             <div>
@@ -171,7 +171,7 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
                 step="0.1"
                 value={pm10}
                 onChange={(e) => setPm10(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-1.5 text-base sm:text-sm"
               />
             </div>
             <div>
@@ -181,7 +181,7 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
                 step="0.1"
                 value={temp}
                 onChange={(e) => setTemp(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-1.5 text-base sm:text-sm"
               />
             </div>
             <div>
@@ -191,14 +191,14 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
                 step="0.1"
                 value={humidity}
                 onChange={(e) => setHumidity(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-1.5 text-base sm:text-sm"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition"
           >
             <Send className="w-3.5 h-3.5" />
             Submit Sensor Observation
@@ -208,8 +208,13 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
         </form>
 
         {/* Registered Devices & Chart */}
-        <div className="glass-card rounded-2xl p-5 lg:col-span-2 space-y-4">
-          <h3 className="text-sm font-semibold text-slate-900">Registered Sensor Nodes</h3>
+        <div className="glass-card rounded-2xl p-4 sm:p-5 lg:col-span-2 space-y-4 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">Registered Sensor Nodes</h3>
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-semibold">
+              Prototype Sensor Telemetry
+            </span>
+          </div>
           {(devicesData?.devices.length ?? 0) === 0 ? (
             <p className="text-xs text-slate-500">
               No sensor devices have communicated yet. Use the ingestion endpoint or form to register a node.
@@ -218,10 +223,10 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {devicesData?.devices.map((dev) => (
                 <div key={dev.device_id} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-slate-900">{dev.device_id}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                      {dev.status}
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="font-bold text-slate-900 truncate">{dev.device_id}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold shrink-0">
+                      Prototype Sensor · {dev.status}
                     </span>
                   </div>
                   <div className="text-slate-600">
@@ -235,7 +240,7 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
           )}
 
           {chartRows.length > 0 && (
-            <div className="h-56 pt-2">
+            <div className="h-[224px] w-full min-w-0 pt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartRows}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />

@@ -88,7 +88,7 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
                 ? `90% Interval: [${pred.pm25?.lower_bound}, ${pred.pm25?.upper_bound}] (width ${pred.pm25?.interval_width})`
                 : 'Interval unavailable'
             }
-            badge={pred.model_name ?? 'Model'}
+            badge={pred.model_name ? `Model Estimate · ${pred.model_name}` : 'Model Estimate'}
             icon={<Brain className="w-5 h-5" />}
           />
 
@@ -101,7 +101,7 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
                 ? `90% Interval: [${pred.pm10?.lower_bound}, ${pred.pm10?.upper_bound}] (width ${pred.pm10?.interval_width})`
                 : 'Interval unavailable'
             }
-            badge={perf?.selected_model_pm10 ?? 'Selected Model'}
+            badge={perf?.selected_model_pm10 ? `Model Estimate · ${perf.selected_model_pm10}` : 'Model Estimate'}
           />
 
           <MetricCard
@@ -120,16 +120,16 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
 
       {perf && perf.models_ready && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="glass-card rounded-2xl p-5">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
             <h3 className="text-sm font-semibold text-slate-900 mb-3">
               Held-Out Test Comparison (PM2.5)
             </h3>
-            <div className="h-72">
+            <div className="h-[240px] sm:h-[280px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={pm25Comparison}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} width={34} />
                   <Tooltip />
                   <Legend />
                   <Bar dataKey="RMSE" fill="#0D9488" radius={[6, 6, 0, 0]} />
@@ -139,16 +139,16 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-5">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
             <h3 className="text-sm font-semibold text-slate-900 mb-3">
               Actual vs Predicted (Held-Out Test Window)
             </h3>
-            <div className="h-72">
+            <div className="h-[240px] sm:h-[280px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={perf.evaluation_samples}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="timestamp" tick={false} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 10 }} width={34} />
                   <Tooltip />
                   <Legend />
                   <Line type="monotone" dataKey="actual_pm25" name="Actual PM2.5" stroke="#0F2E24" strokeWidth={2} dot={false} />
@@ -161,16 +161,16 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
       )}
 
       {perf && perf.feature_importance.length > 0 && (
-        <div className="glass-card rounded-2xl p-5">
+        <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
           <h3 className="text-sm font-semibold text-slate-900 mb-3">
             Top Predictive Features (PM2.5)
           </h3>
-          <div className="h-72">
+          <div className="h-[260px] sm:h-[288px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={perf.feature_importance.slice(0, 10)} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" tick={{ fontSize: 11 }} />
-                <YAxis type="category" dataKey="feature" width={155} tick={{ fontSize: 11 }} />
+                <XAxis type="number" tick={{ fontSize: 10 }} />
+                <YAxis type="category" dataKey="feature" width={125} tick={{ fontSize: 10 }} />
                 <Tooltip />
                 <Bar dataKey="importance" fill="#0F2E24" radius={[0, 6, 6, 0]} />
               </BarChart>

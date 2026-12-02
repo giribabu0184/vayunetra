@@ -162,8 +162,8 @@ export function DashboardPage({
           title="Current PM2.5"
           value={current.pm25 !== null ? current.pm25.toFixed(1) : 'N/A'}
           unit="µg/m³"
-          subtitle={`Mode: ${current.data_mode}`}
-          badge={current.is_direct_local_station ? 'Direct Station' : 'Regional / Demo'}
+          subtitle={current.data_mode === 'REAL' ? 'Measured · Regional Station' : `Mode: ${current.data_mode}`}
+          badge={current.is_direct_local_station ? 'Measured (Local)' : current.data_mode === 'REAL' ? 'Measured (Regional)' : 'Demo / Mixed'}
           icon={<Wind className="w-4 h-4 sm:w-5 sm:h-5" />}
         />
 
@@ -172,7 +172,7 @@ export function DashboardPage({
           value={current.pm10 !== null ? current.pm10.toFixed(1) : 'N/A'}
           unit="µg/m³"
           subtitle="Coarse particulate <=10 µm"
-          badge={current.pm10 !== null ? 'Available' : 'Missing'}
+          badge={current.pm10 !== null ? (current.data_mode === 'REAL' ? 'Measured' : 'Available') : 'Missing'}
           icon={<Activity className="w-4 h-4 sm:w-5 sm:h-5" />}
         />
 
@@ -199,10 +199,10 @@ export function DashboardPage({
           unit="µg/m³"
           subtitle={
             prediction.conformal_calibrated && prediction.pm25
-              ? `90% CI: ${prediction.pm25.lower_bound}–${prediction.pm25.upper_bound}`
-              : 'Interval uncalibrated'
+              ? `Model Estimate · 90% CI: ${prediction.pm25.lower_bound}–${prediction.pm25.upper_bound}`
+              : 'Model Estimate · Interval uncalibrated'
           }
-          badge={prediction.model_name ?? 'Unavailable'}
+          badge={prediction.model_name ? `Model Estimate (${prediction.model_name})` : 'Unavailable'}
           badgeClass="bg-teal-100 text-teal-800 border-teal-300"
           icon={<Brain className="w-4 h-4 sm:w-5 sm:h-5" />}
         />
@@ -314,14 +314,14 @@ export function DashboardPage({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <div className="glass-card rounded-2xl p-4 sm:p-5">
+        <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
           <div className="mb-3">
             <h3 className="text-sm sm:text-base font-semibold text-slate-900">
               Recent Particulate Observations ({history.data_mode})
             </h3>
             <p className="text-xs text-slate-500">Hourly PM2.5 and PM10 concentration (µg/m³)</p>
           </div>
-          <div className="h-64 sm:h-72">
+          <div className="h-[240px] sm:h-[280px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartRows}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -336,7 +336,7 @@ export function DashboardPage({
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 sm:p-5">
+        <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
           <div className="mb-3">
             <h3 className="text-sm sm:text-base font-semibold text-slate-900">
               Next-Hour Prediction & Conformal Interval
@@ -345,7 +345,7 @@ export function DashboardPage({
               Recent trajectory with next-hour {prediction.model_name ?? 'model'} forecast
             </p>
           </div>
-          <div className="h-64 sm:h-72">
+          <div className="h-[240px] sm:h-[280px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={predChartRows}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -368,14 +368,14 @@ export function DashboardPage({
       </div>
 
       {/* Weather vs Pollution Chart */}
-      <div className="glass-card rounded-2xl p-4 sm:p-5">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
         <h3 className="text-sm sm:text-base font-semibold text-slate-900 mb-1">
           Meteorology vs Particulate Matter
         </h3>
         <p className="text-xs text-slate-500 mb-3">
           Temperature (°C) and Wind Speed (m/s) alongside PM2.5 (µg/m³)
         </p>
-        <div className="h-60 sm:h-64">
+        <div className="h-[220px] sm:h-[260px] w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartRows}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />

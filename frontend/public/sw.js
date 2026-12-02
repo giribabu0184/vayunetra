@@ -1,13 +1,22 @@
-const CACHE_VERSION = 'vayunetra-shell-v1';
+const CACHE_VERSION = 'vayunethra-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/logo.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-maskable-512.png',
-  '/apple-touch-icon.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/apple-touch-icon.png',
+];
+
+const NEVER_CACHE_HOSTS = [
+  'onrender.com',
+  'api.open-meteo.com',
+  'api.openaq.org',
+  'power.larc.nasa.gov',
+  'router.project-osrm.org',
+  'tile.openstreetmap.org',
 ];
 
 self.addEventListener('install', (event) => {
@@ -38,7 +47,7 @@ self.addEventListener('message', (event) => {
 function isApiOrExternalDataRequest(url) {
   if (url.pathname.startsWith('/api/')) return true;
   if (url.origin !== self.location.origin) return true;
-  return false;
+  return NEVER_CACHE_HOSTS.some((host) => url.hostname.includes(host));
 }
 
 self.addEventListener('fetch', (event) => {
@@ -47,12 +56,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // CRITICAL: Never cache backend APIs, air-quality feeds, or weather endpoints as fresh data.
+  // CRITICAL: Never cache or intercept backend APIs, air-quality feeds, or weather APIs.
   if (isApiOrExternalDataRequest(url)) {
     return;
   }
 
-  // App navigation requests: network-first, falling back to cached app shell when offline.
+  // SPA navigation requests: network-first with offline fallback to cached app shell.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -68,7 +77,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets (JS/CSS/icons/SVG): cache-first with background refresh.
+  // Same-origin static assets: stale-while-revalidate.
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

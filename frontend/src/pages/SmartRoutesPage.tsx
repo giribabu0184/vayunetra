@@ -57,7 +57,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
       </div>
 
       {/* Route Planner Form */}
-      <form onSubmit={handleFindRoutes} className="glass-card rounded-2xl p-5 space-y-4">
+      <form onSubmit={handleFindRoutes} className="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Start Latitude</label>
@@ -66,7 +66,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
               step="0.0001"
               value={startLat}
               onChange={(e) => setStartLat(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm"
             />
           </div>
           <div>
@@ -76,7 +76,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
               step="0.0001"
               value={startLon}
               onChange={(e) => setStartLon(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm"
             />
           </div>
           <div>
@@ -86,7 +86,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
               step="0.0001"
               value={endLat}
               onChange={(e) => setEndLat(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm"
             />
           </div>
           <div>
@@ -96,7 +96,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
               step="0.0001"
               value={endLon}
               onChange={(e) => setEndLon(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm"
             />
           </div>
           <div>
@@ -104,7 +104,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
             <select
               value={travelMode}
               onChange={(e) => setTravelMode(e.target.value as 'walking' | 'cycling' | 'driving')}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm bg-white"
             >
               <option value="driving">Driving</option>
               <option value="cycling">Cycling</option>
@@ -117,7 +117,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-forest-800 text-white text-sm font-semibold hover:bg-forest-700 transition disabled:opacity-60"
+            className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-forest-800 text-white text-sm font-semibold hover:bg-forest-700 transition disabled:opacity-60"
           >
             <Route className="w-4 h-4" />
             {loading ? 'Analyzing Road Alternatives...' : 'Analyze Route Alternatives'}
@@ -131,7 +131,7 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
               setEndLat(16.1875);
               setEndLon(81.1389);
             }}
-            className="text-xs font-semibold text-teal-700 hover:underline"
+            className="min-h-[44px] px-2 text-xs font-semibold text-teal-700 hover:underline"
           >
             Preset: Gudlavalleru → Machilipatnam
           </button>
@@ -161,8 +161,8 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="glass-card rounded-2xl p-4 lg:col-span-2">
-                  <div className="h-96 rounded-xl overflow-hidden border border-slate-200">
+                <div className="glass-card rounded-2xl p-4 lg:col-span-2 min-w-0">
+                  <div className="h-[280px] sm:h-[380px] rounded-xl overflow-hidden border border-slate-200">
                     <MapContainer
                       center={[(startLat + endLat) / 2, (startLon + endLon) / 2]}
                       zoom={11}

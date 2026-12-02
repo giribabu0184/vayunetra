@@ -20,7 +20,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!sw\\.js|manifest\\.json|logo\\.svg|icon-.*\\.png|apple-touch-icon\\.png|assets/.*).*)",
+      "source": "/((?!sw\\.js|manifest\\.json|logo\\.svg|icons/.*|assets/.*).*)",
       "destination": "/index.html"
     }
   ]

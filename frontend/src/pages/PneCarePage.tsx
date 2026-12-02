@@ -138,13 +138,13 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
         <div className="glass-card rounded-2xl p-5 space-y-4">
           <h3 className="text-base font-semibold text-slate-900">Sensitivity & Alert Preferences</h3>
 
-          <label className="flex items-center justify-between text-sm">
+          <label className="min-h-[44px] flex items-center justify-between text-sm cursor-pointer">
             <span className="font-medium text-slate-700">Enable PneCare Monitoring</span>
             <input
               type="checkbox"
               checked={form.enabled}
               onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-              className="w-4 h-4 accent-teal-600"
+              className="w-5 h-5 accent-teal-600"
             />
           </label>
 
@@ -160,7 +160,7 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
                   sensitivity_level: e.target.value as PneCareSettings['sensitivity_level'],
                 })
               }
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm bg-white"
             >
               <option value="general">General Public (1.0x threshold)</option>
               <option value="respiratory_sensitive">Respiratory Sensitivity (0.85x threshold)</option>
@@ -169,14 +169,14 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
             </select>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             <div>
               <label className="block text-xs text-slate-500 mb-1">PM2.5 (µg/m³)</label>
               <input
                 type="number"
                 value={form.pm25_threshold}
                 onChange={(e) => setForm({ ...form, pm25_threshold: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm"
               />
             </div>
             <div>
@@ -185,7 +185,7 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
                 type="number"
                 value={form.pm10_threshold}
                 onChange={(e) => setForm({ ...form, pm10_threshold: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm"
               />
             </div>
             <div>
@@ -194,28 +194,28 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
                 type="number"
                 value={form.aqi_threshold}
                 onChange={(e) => setForm({ ...form, aqi_threshold: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm"
               />
             </div>
           </div>
 
-          <div className="space-y-2 pt-1 text-sm">
-            <label className="flex items-center justify-between">
+          <div className="space-y-1 pt-1 text-sm">
+            <label className="min-h-[44px] flex items-center justify-between cursor-pointer">
               <span className="text-slate-700">Alert on Next-Hour Predicted Spikes</span>
               <input
                 type="checkbox"
                 checked={form.alert_on_predicted}
                 onChange={(e) => setForm({ ...form, alert_on_predicted: e.target.checked })}
-                className="w-4 h-4 accent-teal-600"
+                className="w-5 h-5 accent-teal-600"
               />
             </label>
-            <label className="flex items-center justify-between">
+            <label className="min-h-[44px] flex items-center justify-between cursor-pointer">
               <span className="text-slate-700">Browser Notifications (with permission)</span>
               <input
                 type="checkbox"
                 checked={form.browser_notifications}
                 onChange={(e) => void handleBrowserPermission(e.target.checked)}
-                className="w-4 h-4 accent-teal-600"
+                className="w-5 h-5 accent-teal-600"
               />
             </label>
           </div>
@@ -224,13 +224,13 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition disabled:opacity-60"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save Preferences'}
             </button>
             <button
               onClick={handleTestAlert}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition"
             >
               <Bell className="w-3.5 h-3.5" />
               Send Test Notification
@@ -266,7 +266,7 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
           <h3 className="text-base font-semibold text-slate-900">Notification History</h3>
           <button
             onClick={handleMarkRead}
-            className="text-xs font-semibold text-teal-700 hover:underline"
+            className="min-h-[44px] px-2 text-xs font-semibold text-teal-700 hover:underline"
           >
             Mark all as read
           </button>

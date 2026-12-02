@@ -110,11 +110,12 @@ export function ModelInsightsPage({ refreshKey, onRetrained }: ModelInsightsPage
       </div>
 
       {/* Model Comparison Table */}
-      <div className="glass-card rounded-2xl p-5 overflow-x-auto">
+      <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
         <h3 className="text-base font-semibold text-slate-900 mb-3">
           Model Evaluation Metrics (Held-Out Test Partition)
         </h3>
-        <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-xs">
           <thead>
             <tr className="border-b border-slate-200 text-slate-500">
               <th className="py-2 pr-4">Target</th>
@@ -151,6 +152,7 @@ export function ModelInsightsPage({ refreshKey, onRetrained }: ModelInsightsPage
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Conformal Summary */}
