@@ -47,11 +47,11 @@ export function SmartRoutesPage({ location }: SmartRoutesPageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <Navigation className="w-6 h-6 text-teal-600" />
+        <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+          <Navigation className="w-6 h-6 text-cyan-400 shrink-0" />
           Smart Low-Exposure Route Guidance
         </h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-xs sm:text-sm text-slate-300 mt-1">
           Compares OSRM road-network alternatives by travel duration, distance, and model-derived exposure.
         </p>
       </div>

@@ -105,11 +105,11 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <HeartPulse className="w-6 h-6 text-teal-600" />
-            PneCare — Preventive Respiratory Exposure Guidance
+          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <HeartPulse className="w-6 h-6 text-cyan-400 shrink-0" />
+            PneCare — Preventive Respiratory Guidance
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-300 mt-1">
             Personalized environmental alerts accounting for measured/predicted uncertainty.
           </p>
         </div>

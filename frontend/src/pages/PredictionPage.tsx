@@ -56,8 +56,8 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">AI Next-Hour Prediction & Conformal Intervals</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-xl sm:text-2xl font-bold text-white">AI Next-Hour Prediction & Conformal Intervals</h2>
+        <p className="text-xs sm:text-sm text-slate-300 mt-1">
           Split conformal prediction intervals calibrated on held-out time-series residuals.
         </p>
       </div>

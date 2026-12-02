@@ -49,11 +49,11 @@ export function ModelInsightsPage({ refreshKey, onRetrained }: ModelInsightsPage
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Activity className="w-6 h-6 text-teal-600" />
+          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <Activity className="w-6 h-6 text-cyan-400 shrink-0" />
             Model Architecture, Evaluation & Registry
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-300 mt-1">
             Chronological train / validation / calibration / test metrics without data leakage.
           </p>
         </div>
@@ -61,7 +61,7 @@ export function ModelInsightsPage({ refreshKey, onRetrained }: ModelInsightsPage
         <button
           onClick={handleRetrain}
           disabled={retraining}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition disabled:opacity-60"
+          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition disabled:opacity-60"
         >
           <RefreshCw className={`w-4 h-4 ${retraining ? 'animate-spin' : ''}`} />
           {retraining ? 'Retraining Pipeline...' : 'Run Training Pipeline'}

@@ -85,11 +85,11 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Cpu className="w-6 h-6 text-teal-600" />
+          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <Cpu className="w-6 h-6 text-cyan-400 shrink-0" />
             Low-Cost Sensor Integration & Validation
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-300 mt-1">
             Ingests ESP32/PMS5003 telemetry and evaluates ML accuracy using timestamp-matched pairs.
           </p>
         </div>
@@ -97,7 +97,7 @@ export function SensorValidationPage({ location, refreshKey }: SensorValidationP
         <a
           href={vayunetraApi.getValidationCsvUrl(35)}
           download="vayunethra_sensor_validation.csv"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition"
+          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition"
         >
           <Download className="w-4 h-4" />
           Download Validation CSV

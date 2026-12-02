@@ -55,8 +55,8 @@ export function LiveAirQualityPage({ location, mode, refreshKey }: LiveAirQualit
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Live Air Quality & Station Coverage</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-xl sm:text-2xl font-bold text-white">Live Air Quality & Station Coverage</h2>
+        <p className="text-xs sm:text-sm text-slate-300 mt-1">
           Transparent distinction between verified nearby monitors, meteorological feeds, and demonstration data.
         </p>
       </div>
