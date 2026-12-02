@@ -52,22 +52,22 @@ export function InstallAppBanner({
   };
 
   return (
-    <div className="rounded-2xl bg-slate-900/95 border border-cyan-500/30 p-3.5 sm:p-4 text-slate-100 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="surface-card rounded-2xl border border-teal-200/80 bg-gradient-to-r from-[#F0FDFA] via-white to-white p-3.5 sm:p-4 text-[#0F172A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-start sm:items-center gap-3 min-w-0">
-        <VayuNetraLogo className="w-10 h-10 shrink-0 rounded-xl shadow" />
+        <VayuNetraLogo className="w-10 h-10 shrink-0 rounded-xl shadow-sm" />
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-white flex items-center gap-1.5">
-            <Smartphone className="w-4 h-4 text-cyan-400 shrink-0" />
+          <div className="text-sm font-semibold text-[#0F172A] flex items-center gap-1.5">
+            <Smartphone className="w-4 h-4 text-[#0F766E] shrink-0" />
             <span className="truncate">Install VayuNetra App</span>
           </div>
           {canInstall ? (
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-[#475569] mt-0.5">
               Add VayuNetra to your home screen for full-screen standalone access.
             </p>
           ) : (
-            <p className="text-xs text-slate-300 mt-0.5 flex items-center gap-1 flex-wrap">
+            <p className="text-xs text-[#475569] mt-0.5 flex items-center gap-1 flex-wrap">
               <span>On iOS Safari, tap</span>
-              <Share className="w-3.5 h-3.5 text-cyan-400 inline" />
+              <Share className="w-3.5 h-3.5 text-[#0F766E] inline" />
               <span>Share -&gt; &ldquo;Add to Home Screen&rdquo;.</span>
             </p>
           )}
@@ -79,7 +79,7 @@ export function InstallAppBanner({
           <button
             onClick={() => void handleInstallClick()}
             disabled={installing}
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 text-xs font-bold hover:brightness-110 transition disabled:opacity-60"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#115E59] transition disabled:opacity-60 shadow-sm"
           >
             <Download className="w-4 h-4" />
             {installing ? 'Prompting...' : 'Install VayuNetra App'}
@@ -87,7 +87,7 @@ export function InstallAppBanner({
         )}
         <button
           onClick={handleDismiss}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 transition"
           aria-label="Dismiss install banner"
         >
           <X className="w-4 h-4" />

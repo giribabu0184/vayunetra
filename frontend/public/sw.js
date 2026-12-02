@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'vayunethra-shell-v2';
+const CACHE_VERSION = 'vayunethra-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

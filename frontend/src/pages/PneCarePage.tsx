@@ -102,54 +102,58 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
   if (!alertsData) return null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-            <HeartPulse className="w-6 h-6 text-cyan-400 shrink-0" />
-            PneCare — Preventive Respiratory Guidance
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            Personalized environmental alerts accounting for measured/predicted uncertainty.
-          </p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+            <HeartPulse className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
+              PneCare — Preventive Respiratory Guidance
+            </h2>
+            <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
+              Personalized environmental exposure awareness accounting for measured and predicted uncertainty.
+            </p>
+          </div>
         </div>
 
         <span
-          className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
             alertsData.current_risk_level === 'High'
-              ? 'bg-red-100 text-red-900 border-red-300'
+              ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
               : alertsData.current_risk_level === 'Elevated'
-              ? 'bg-amber-100 text-amber-900 border-amber-300'
-              : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
+              : 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]'
           }`}
         >
           Current Exposure Risk: {alertsData.current_risk_level}
         </span>
       </div>
 
-      {/* Medical Safety Disclaimer */}
-      <div className="rounded-2xl border border-sky-200 bg-sky-50/90 p-4 flex items-start gap-3 text-xs text-sky-950">
-        <ShieldAlert className="w-5 h-5 text-sky-700 shrink-0 mt-0.5" />
-        <span>{alertsData.medical_disclaimer}</span>
+      {/* Non-Medical Preventive Framing Disclaimer */}
+      <div className="surface-card rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 flex items-start gap-3 text-xs text-[#334155]">
+        <ShieldAlert className="w-5 h-5 text-[#0F766E] shrink-0 mt-0.5" />
+        <span className="leading-relaxed">{alertsData.medical_disclaimer}</span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Sensitivity & Threshold Preferences */}
-        <div className="glass-card rounded-2xl p-5 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">Sensitivity & Alert Preferences</h3>
+        <div className="surface-card rounded-2xl p-5 space-y-4">
+          <h3 className="text-base font-semibold text-[#0F172A]">Sensitivity & Alert Preferences</h3>
 
           <label className="min-h-[44px] flex items-center justify-between text-sm cursor-pointer">
-            <span className="font-medium text-slate-700">Enable PneCare Monitoring</span>
+            <span className="font-medium text-[#334155]">Enable PneCare Monitoring</span>
             <input
               type="checkbox"
               checked={form.enabled}
               onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-              className="w-5 h-5 accent-teal-600"
+              className="w-5 h-5 accent-[#0F766E]"
             />
           </label>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-[#475569] mb-1.5">
               Sensitivity Profile
             </label>
             <select
@@ -160,7 +164,7 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
                   sensitivity_level: e.target.value as PneCareSettings['sensitivity_level'],
                 })
               }
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm bg-white"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm bg-white text-[#0F172A] focus:outline-none focus:border-[#0F766E]"
             >
               <option value="general">General Public (1.0x threshold)</option>
               <option value="respiratory_sensitive">Respiratory Sensitivity (0.85x threshold)</option>
@@ -171,51 +175,51 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
 
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
             <div>
-              <label className="block text-xs text-slate-500 mb-1">PM2.5 (µg/m³)</label>
+              <label className="block text-xs text-[#64748B] mb-1">PM2.5 (µg/m³)</label>
               <input
                 type="number"
                 value={form.pm25_threshold}
                 onChange={(e) => setForm({ ...form, pm25_threshold: Number(e.target.value) })}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm font-mono tabular-nums bg-white focus:outline-none focus:border-[#0F766E]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-500 mb-1">PM10 (µg/m³)</label>
+              <label className="block text-xs text-[#64748B] mb-1">PM10 (µg/m³)</label>
               <input
                 type="number"
                 value={form.pm10_threshold}
                 onChange={(e) => setForm({ ...form, pm10_threshold: Number(e.target.value) })}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm font-mono tabular-nums bg-white focus:outline-none focus:border-[#0F766E]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-500 mb-1">AQI Limit</label>
+              <label className="block text-xs text-[#64748B] mb-1">AQI Limit</label>
               <input
                 type="number"
                 value={form.aqi_threshold}
                 onChange={(e) => setForm({ ...form, aqi_threshold: Number(e.target.value) })}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 px-2.5 py-1.5 text-base sm:text-sm font-mono tabular-nums bg-white focus:outline-none focus:border-[#0F766E]"
               />
             </div>
           </div>
 
           <div className="space-y-1 pt-1 text-sm">
             <label className="min-h-[44px] flex items-center justify-between cursor-pointer">
-              <span className="text-slate-700">Alert on Next-Hour Predicted Spikes</span>
+              <span className="text-[#334155]">Alert on Next-Hour Predicted Spikes</span>
               <input
                 type="checkbox"
                 checked={form.alert_on_predicted}
                 onChange={(e) => setForm({ ...form, alert_on_predicted: e.target.checked })}
-                className="w-5 h-5 accent-teal-600"
+                className="w-5 h-5 accent-[#0F766E]"
               />
             </label>
             <label className="min-h-[44px] flex items-center justify-between cursor-pointer">
-              <span className="text-slate-700">Browser Notifications (with permission)</span>
+              <span className="text-[#334155]">Browser Notifications (with permission)</span>
               <input
                 type="checkbox"
                 checked={form.browser_notifications}
                 onChange={(e) => void handleBrowserPermission(e.target.checked)}
-                className="w-5 h-5 accent-teal-600"
+                className="w-5 h-5 accent-[#0F766E]"
               />
             </label>
           </div>
@@ -224,34 +228,34 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold hover:bg-forest-700 transition disabled:opacity-60"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-semibold hover:bg-[#115E59] transition disabled:opacity-60 shadow-sm"
             >
               {saving ? 'Saving...' : 'Save Preferences'}
             </button>
             <button
               onClick={handleTestAlert}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-[#334155] text-xs font-semibold hover:bg-slate-50 transition"
             >
-              <Bell className="w-3.5 h-3.5" />
+              <Bell className="w-3.5 h-3.5 text-[#475569]" />
               Send Test Notification
             </button>
           </div>
 
           {feedback && (
-            <p className="text-xs text-teal-700 font-medium flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" /> {feedback}
+            <p className="text-xs text-[#0F766E] font-medium flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {feedback}
             </p>
           )}
         </div>
 
         {/* Preventive Exposure Guidance */}
-        <div className="glass-card rounded-2xl p-5 space-y-4">
-          <h3 className="text-base font-semibold text-slate-900">Actionable Preventive Guidance</h3>
+        <div className="surface-card rounded-2xl p-5 space-y-4">
+          <h3 className="text-base font-semibold text-[#0F172A]">Actionable Preventive Guidance</h3>
           <ul className="space-y-2.5">
             {alertsData.guidance.map((tip, idx) => (
               <li
                 key={idx}
-                className="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-sm text-slate-700"
+                className="rounded-xl bg-slate-50/90 border border-slate-200/80 px-3.5 py-3 text-sm text-[#334155] leading-relaxed"
               >
                 {tip}
               </li>
@@ -261,40 +265,48 @@ export function PneCarePage({ location, mode, refreshKey }: PneCarePageProps) {
       </div>
 
       {/* Notification History */}
-      <div className="glass-card rounded-2xl p-5 space-y-4">
+      <div className="surface-card rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-slate-900">Notification History</h3>
+          <h3 className="text-base font-semibold text-[#0F172A]">Notification History</h3>
           <button
             onClick={handleMarkRead}
-            className="min-h-[44px] px-2 text-xs font-semibold text-teal-700 hover:underline"
+            className="min-h-[44px] px-2 text-xs font-semibold text-[#0F766E] hover:underline"
           >
             Mark all as read
           </button>
         </div>
 
         {alertsData.history.length === 0 ? (
-          <p className="text-xs text-slate-500">No notifications generated yet under your active thresholds.</p>
+          <p className="text-xs text-[#64748B]">
+            No notifications generated yet under your active thresholds.
+          </p>
         ) : (
           <div className="space-y-2.5">
             {alertsData.history.map((item) => (
               <div
                 key={item.id}
-                className={`rounded-xl border p-3.5 text-xs space-y-1 ${
-                  item.is_read ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/70 border-amber-200'
+                className={`rounded-xl border p-3.5 text-xs space-y-1.5 ${
+                  item.is_read
+                    ? 'bg-slate-50/80 border-slate-200'
+                    : 'bg-[#FFFBEB] border-[#FDE68A]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-slate-900">{item.title}</span>
+                  <span className="font-semibold text-[#0F172A]">{item.title}</span>
                   <div className="flex items-center gap-2">
-                    <span className="uppercase px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">
+                    <span className="uppercase px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-semibold text-[#475569]">
                       Basis: {item.basis}
                     </span>
-                    <span className="text-slate-500">{formatUtcToLocal(item.created_at)}</span>
+                    <span className="font-mono tabular-nums text-[#64748B]">
+                      {formatUtcToLocal(item.created_at)}
+                    </span>
                   </div>
                 </div>
-                <p className="text-slate-700">{item.message}</p>
+                <p className="text-[#334155]">{item.message}</p>
                 {item.uncertainty_note && (
-                  <p className="text-[11px] text-slate-500">Uncertainty note: {item.uncertainty_note}</p>
+                  <p className="text-[11px] text-[#64748B]">
+                    Uncertainty note: {item.uncertainty_note}
+                  </p>
                 )}
               </div>
             ))}

@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Brain, ShieldAlert } from 'lucide-react';
+import { Activity, Brain, Gauge, ShieldAlert } from 'lucide-react';
 import { DataModeBanner } from '../components/DataModeBanner';
 import { MetricCard } from '../components/MetricCard';
 import { ErrorState, LoadingState } from '../components/StateViews';
@@ -24,6 +24,15 @@ interface PredictionPageProps {
   mode: RequestedMode;
   refreshKey: number;
 }
+
+const CHART_TOOLTIP_STYLE = {
+  backgroundColor: '#FFFFFF',
+  borderRadius: '12px',
+  border: '1px solid #E2E8F0',
+  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+  fontSize: '12px',
+  color: '#0F172A',
+};
 
 export function PredictionPage({ location, mode, refreshKey }: PredictionPageProps) {
   const {
@@ -54,12 +63,19 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
     }));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-white">AI Next-Hour Prediction & Conformal Intervals</h2>
-        <p className="text-xs sm:text-sm text-slate-300 mt-1">
-          Split conformal prediction intervals calibrated on held-out time-series residuals.
-        </p>
+    <div className="space-y-5">
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+          <Brain className="w-5 h-5" />
+        </div>
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
+            AI Next-Hour Prediction & Conformal Intervals
+          </h2>
+          <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
+            Split conformal prediction intervals calibrated on held-out time-series residuals.
+          </p>
+        </div>
       </div>
 
       <DataModeBanner
@@ -70,11 +86,13 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
       />
 
       {pred.status !== 'ready' ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-amber-700 mt-0.5" />
+        <div className="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-5 flex items-start gap-3">
+          <ShieldAlert className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-sm font-semibold text-amber-900">Prediction Unavailable ({pred.status})</h3>
-            <p className="text-xs text-amber-800 mt-1">{pred.message}</p>
+            <h3 className="text-sm font-semibold text-[#B45309]">
+              Prediction Unavailable ({pred.status})
+            </h3>
+            <p className="text-xs text-[#B45309]/90 mt-1">{pred.message}</p>
           </div>
         </div>
       ) : (
@@ -85,11 +103,12 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
             unit="µg/m³"
             subtitle={
               pred.pm25?.lower_bound !== null && pred.pm25?.upper_bound !== null
-                ? `90% Interval: [${pred.pm25?.lower_bound}, ${pred.pm25?.upper_bound}] (width ${pred.pm25?.interval_width})`
+                ? `90% CI: [${pred.pm25?.lower_bound}, ${pred.pm25?.upper_bound}] (±${pred.pm25?.interval_width})`
                 : 'Interval unavailable'
             }
             badge={pred.model_name ? `Model Estimate · ${pred.model_name}` : 'Model Estimate'}
-            icon={<Brain className="w-5 h-5" />}
+            badgeClass="bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]"
+            icon={<Brain className="w-4 h-4" />}
           />
 
           <MetricCard
@@ -98,10 +117,12 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
             unit="µg/m³"
             subtitle={
               pred.pm10?.lower_bound !== null && pred.pm10?.upper_bound !== null
-                ? `90% Interval: [${pred.pm10?.lower_bound}, ${pred.pm10?.upper_bound}] (width ${pred.pm10?.interval_width})`
+                ? `90% CI: [${pred.pm10?.lower_bound}, ${pred.pm10?.upper_bound}] (±${pred.pm10?.interval_width})`
                 : 'Interval unavailable'
             }
             badge={perf?.selected_model_pm10 ? `Model Estimate · ${perf.selected_model_pm10}` : 'Model Estimate'}
+            badgeClass="bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]"
+            icon={<Activity className="w-4 h-4" />}
           />
 
           <MetricCard
@@ -111,48 +132,49 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
                 ? String(pred.estimated_aqi.estimated_aqi)
                 : 'N/A'
             }
-            subtitle={`Partial PM2.5/PM10 Estimate · Driver: ${pred.estimated_aqi?.driving_pollutant ?? '—'}`}
+            subtitle={`Partial PM2.5/PM10 · Driver: ${pred.estimated_aqi?.driving_pollutant ?? '—'}`}
             badge={pred.estimated_aqi?.category ?? 'Unavailable'}
             badgeClass={getAqiBadgeStyle(pred.estimated_aqi?.category ?? '')}
+            icon={<Gauge className="w-4 h-4" />}
           />
         </div>
       )}
 
       {perf && perf.models_ready && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
-            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="surface-card rounded-2xl p-5 min-w-0">
+            <h3 className="text-sm font-semibold text-[#0F172A] mb-3.5">
               Held-Out Test Comparison (PM2.5)
             </h3>
             <div className="h-[240px] sm:h-[280px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={pm25Comparison}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} width={34} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="RMSE" fill="#0D9488" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="MAE" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} width={34} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                  <Legend wrapperStyle={{ fontSize: '12px', color: '#475569' }} />
+                  <Bar dataKey="RMSE" fill="#0F766E" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="MAE" fill="#475569" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
-            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+          <div className="surface-card rounded-2xl p-5 min-w-0">
+            <h3 className="text-sm font-semibold text-[#0F172A] mb-3.5">
               Actual vs Predicted (Held-Out Test Window)
             </h3>
             <div className="h-[240px] sm:h-[280px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={perf.evaluation_samples}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="timestamp" tick={false} />
-                  <YAxis tick={{ fontSize: 10 }} width={34} />
-                  <Tooltip />
-                  <Legend />
-                  <Line type="monotone" dataKey="actual_pm25" name="Actual PM2.5" stroke="#0F2E24" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="predicted_pm25" name="Predicted PM2.5" stroke="#14B8A6" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="timestamp" tick={false} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} width={34} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                  <Legend wrapperStyle={{ fontSize: '12px', color: '#475569' }} />
+                  <Line type="monotone" dataKey="actual_pm25" name="Actual PM2.5" stroke="#0F172A" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="predicted_pm25" name="Predicted PM2.5" stroke="#0F766E" strokeWidth={2} strokeDasharray="4 4" dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -161,18 +183,18 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
       )}
 
       {perf && perf.feature_importance.length > 0 && (
-        <div className="glass-card rounded-2xl p-4 sm:p-5 min-w-0">
-          <h3 className="text-sm font-semibold text-slate-900 mb-3">
+        <div className="surface-card rounded-2xl p-5 min-w-0">
+          <h3 className="text-sm font-semibold text-[#0F172A] mb-3.5">
             Top Predictive Features (PM2.5)
           </h3>
           <div className="h-[260px] sm:h-[288px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={perf.feature_importance.slice(0, 10)} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" tick={{ fontSize: 10 }} />
-                <YAxis type="category" dataKey="feature" width={125} tick={{ fontSize: 10 }} />
-                <Tooltip />
-                <Bar dataKey="importance" fill="#0F2E24" radius={[0, 6, 6, 0]} />
+                <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis type="number" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                <YAxis type="category" dataKey="feature" width={130} tick={{ fontSize: 10, fill: '#475569' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="importance" fill="#0F766E" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -27,20 +27,20 @@ export function getDataModeMeta(mode: DataMode): {
     case 'REAL':
       return {
         label: 'REAL DATA',
-        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        badgeClass: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
         description: 'Live observations from verified external monitoring stations and weather APIs.',
       };
     case 'MIXED':
       return {
         label: 'MIXED MODE',
-        badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',
+        badgeClass: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
         description: 'Live meteorological data combined with regional, sensor, or labelled demonstration AQ records.',
       };
     case 'SYNTHETIC':
     default:
       return {
         label: 'SYNTHETIC DEMO',
-        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+        badgeClass: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
         description: 'Artificially generated demonstration data. Not live ground-truth measurements.',
       };
   }
@@ -49,17 +49,16 @@ export function getDataModeMeta(mode: DataMode): {
 export function getAqiBadgeStyle(category: string): string {
   switch (category) {
     case 'Good':
-      return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      return 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]';
     case 'Satisfactory':
-      return 'bg-lime-100 text-lime-800 border-lime-300';
+      return 'bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]';
     case 'Moderately Polluted':
-      return 'bg-amber-100 text-amber-900 border-amber-300';
+      return 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
     case 'Poor':
-      return 'bg-orange-100 text-orange-900 border-orange-300';
     case 'Very Poor':
     case 'Severe':
-      return 'bg-red-100 text-red-900 border-red-300';
+      return 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]';
     default:
-      return 'bg-slate-100 text-slate-700 border-slate-300';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
   }
 }
