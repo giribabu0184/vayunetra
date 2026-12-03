@@ -17,6 +17,7 @@ export interface AQIBreakdown {
   available_pollutants: string[];
   missing_pollutants: string[];
   methodology_note: string;
+  plain_language_summary?: string | null;
 }
 
 export interface StationInfo {

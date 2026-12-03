@@ -29,6 +29,7 @@ class AQIBreakdown(BaseModel):
     available_pollutants: List[str]
     missing_pollutants: List[str]
     methodology_note: str
+    plain_language_summary: Optional[str] = None
 
 
 class StationInfo(BaseModel):

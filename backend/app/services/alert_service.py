@@ -94,16 +94,22 @@ def _maybe_persist_alert(
     return notif
 
 
+def _escalate_risk(current: str, candidate: str) -> str:
+    order = {"Low": 0, "Elevated": 1, "High": 2}
+    return candidate if order.get(candidate, 0) > order.get(current, 0) else current
+
+
 def evaluate_pnecare_alerts(
     db: Session,
     current_aq: CurrentAirQualityResponse,
     prediction: NextHourPredictionResponse,
 ) -> PneCareAlertsResponse:
-    """Evaluate measured and predicted conditions against personalized sensitivity thresholds."""
+    """Evaluate measured and predicted PM2.5, PM10, and AQI against personalized sensitivity thresholds."""
     pref = get_or_create_preferences(db)
     factor = SENSITIVITY_FACTOR.get(pref.sensitivity_level, 0.85)
     eff_pm25_thresh = round(pref.pm25_threshold * factor, 1)
     eff_pm10_thresh = round(pref.pm10_threshold * factor, 1)
+    eff_aqi_thresh = max(35, int(round(pref.aqi_threshold * factor)))
 
     risk_level = "Low"
     guidance: List[str] = [
@@ -112,14 +118,16 @@ def evaluate_pnecare_alerts(
     ]
 
     if pref.enabled:
+        basis_label = "measured" if current_aq.data_mode == "REAL" else "estimated"
+
         # 1. Check current observed/estimated PM2.5
         if current_aq.pm25 is not None and current_aq.pm25 >= eff_pm25_thresh:
-            risk_level = "High" if current_aq.pm25 >= eff_pm25_thresh * 1.4 else "Elevated"
-            basis_label = "measured" if current_aq.data_mode == "REAL" else "estimated"
+            tier = "High" if current_aq.pm25 >= eff_pm25_thresh * 1.4 else "Elevated"
+            risk_level = _escalate_risk(risk_level, tier)
             _maybe_persist_alert(
                 db=db,
-                alert_key=f"current_pm25_{risk_level.lower()}_{current_aq.data_mode}",
-                severity="warning" if risk_level == "Elevated" else "high",
+                alert_key=f"current_pm25_{tier.lower()}_{current_aq.data_mode}",
+                severity="warning" if tier == "Elevated" else "high",
                 title=f"Current PM2.5 ({current_aq.pm25:.1f} µg/m³) exceeds personalized threshold",
                 message=(
                     f"Current PM2.5 ({current_aq.pm25:.1f} µg/m³; mode: {current_aq.data_mode}) "
@@ -132,22 +140,65 @@ def evaluate_pnecare_alerts(
                 aqi_value=current_aq.aqi.estimated_aqi,
             )
 
-        # 2. Check next-hour predicted PM2.5 & upper conformal bound
+        # 2. Check current observed/estimated PM10
+        if current_aq.pm10 is not None and current_aq.pm10 >= eff_pm10_thresh:
+            tier = "High" if current_aq.pm10 >= eff_pm10_thresh * 1.4 else "Elevated"
+            risk_level = _escalate_risk(risk_level, tier)
+            _maybe_persist_alert(
+                db=db,
+                alert_key=f"current_pm10_{tier.lower()}_{current_aq.data_mode}",
+                severity="warning" if tier == "Elevated" else "high",
+                title=f"Current PM10 ({current_aq.pm10:.1f} µg/m³) exceeds personalized threshold",
+                message=(
+                    f"Coarse particulate PM10 ({current_aq.pm10:.1f} µg/m³; mode: {current_aq.data_mode}) "
+                    f"exceeds your adjusted threshold ({eff_pm10_thresh:.1f} µg/m³). "
+                    "Dust and coarse particles can irritate airways; consider limiting dusty outdoor exposure."
+                ),
+                basis=basis_label,
+                uncertainty_note=current_aq.monitoring_gap_notice,
+                pm25_value=current_aq.pm25,
+                aqi_value=current_aq.aqi.estimated_aqi,
+            )
+
+        # 3. Check current observed/estimated AQI
+        if current_aq.aqi.estimated_aqi is not None and current_aq.aqi.estimated_aqi >= eff_aqi_thresh:
+            tier = "High" if current_aq.aqi.estimated_aqi >= eff_aqi_thresh * 1.4 else "Elevated"
+            risk_level = _escalate_risk(risk_level, tier)
+            _maybe_persist_alert(
+                db=db,
+                alert_key=f"current_aqi_{tier.lower()}_{current_aq.data_mode}",
+                severity="warning" if tier == "Elevated" else "high",
+                title=f"Current AQI ({current_aq.aqi.estimated_aqi} · {current_aq.aqi.category}) exceeds threshold",
+                message=(
+                    f"Current {'estimated ' if current_aq.aqi.is_partial_estimate else ''}AQI "
+                    f"({current_aq.aqi.estimated_aqi}, {current_aq.aqi.category}) exceeds your personalized limit "
+                    f"({eff_aqi_thresh}). Main driver: {current_aq.aqi.driving_pollutant or 'pollutants'}."
+                ),
+                basis=basis_label,
+                uncertainty_note=current_aq.aqi.methodology_note,
+                pm25_value=current_aq.pm25,
+                aqi_value=current_aq.aqi.estimated_aqi,
+            )
+
+        # 4. Check next-hour predicted PM2.5, PM10 & Forecast AQI when enabled
         if pref.alert_on_predicted and prediction.status == "ready" and prediction.pm25 is not None:
             pred_pt = prediction.pm25.point_estimate
             pred_upper = prediction.pm25.upper_bound
+            unc_note = (
+                f"Forecast conformal interval: {prediction.pm25.lower_bound}–{prediction.pm25.upper_bound} µg/m³ "
+                f"({int(prediction.confidence_level * 100)}% coverage)."
+                if prediction.conformal_calibrated
+                else "Conformal uncertainty interval unavailable."
+            )
+            pred_aqi_val = prediction.estimated_aqi.estimated_aqi if prediction.estimated_aqi else None
+
             if pred_pt >= eff_pm25_thresh or (pred_upper is not None and pred_upper >= eff_pm25_thresh * 1.15):
-                risk_level = "High" if pred_pt >= eff_pm25_thresh * 1.3 else max(risk_level, "Elevated")
-                unc_note = (
-                    f"Forecast conformal interval: {prediction.pm25.lower_bound}–{prediction.pm25.upper_bound} µg/m³ "
-                    f"({int(prediction.confidence_level * 100)}% coverage)."
-                    if prediction.conformal_calibrated
-                    else "Conformal uncertainty interval unavailable."
-                )
+                tier = "High" if pred_pt >= eff_pm25_thresh * 1.3 else "Elevated"
+                risk_level = _escalate_risk(risk_level, tier)
                 _maybe_persist_alert(
                     db=db,
                     alert_key=f"predicted_pm25_{prediction.data_mode}",
-                    severity="warning",
+                    severity="warning" if tier == "Elevated" else "high",
                     title=f"Next-Hour Forecast Alert: PM2.5 projected at {pred_pt:.1f} µg/m³",
                     message=(
                         f"Model ({prediction.model_name}, data mode: {prediction.data_mode}) predicts next-hour PM2.5 "
@@ -157,7 +208,45 @@ def evaluate_pnecare_alerts(
                     basis="predicted",
                     uncertainty_note=unc_note,
                     pm25_value=pred_pt,
-                    aqi_value=prediction.estimated_aqi.estimated_aqi if prediction.estimated_aqi else None,
+                    aqi_value=pred_aqi_val,
+                )
+
+            if prediction.pm10 is not None and prediction.pm10.point_estimate >= eff_pm10_thresh:
+                pred_pm10 = prediction.pm10.point_estimate
+                tier = "High" if pred_pm10 >= eff_pm10_thresh * 1.3 else "Elevated"
+                risk_level = _escalate_risk(risk_level, tier)
+                _maybe_persist_alert(
+                    db=db,
+                    alert_key=f"predicted_pm10_{prediction.data_mode}",
+                    severity="warning" if tier == "Elevated" else "high",
+                    title=f"Next-Hour Forecast Alert: PM10 projected at {pred_pm10:.1f} µg/m³",
+                    message=(
+                        f"Next-hour PM10 forecast ({pred_pm10:.1f} µg/m³) exceeds your adjusted limit "
+                        f"({eff_pm10_thresh:.1f} µg/m³). Plan dusty outdoor activities accordingly."
+                    ),
+                    basis="predicted",
+                    uncertainty_note=unc_note,
+                    pm25_value=pred_pt,
+                    aqi_value=pred_aqi_val,
+                )
+
+            if pred_aqi_val is not None and pred_aqi_val >= eff_aqi_thresh:
+                tier = "High" if pred_aqi_val >= eff_aqi_thresh * 1.3 else "Elevated"
+                risk_level = _escalate_risk(risk_level, tier)
+                pred_cat = prediction.estimated_aqi.category if prediction.estimated_aqi else "Elevated"
+                _maybe_persist_alert(
+                    db=db,
+                    alert_key=f"predicted_aqi_{prediction.data_mode}",
+                    severity="warning" if tier == "Elevated" else "high",
+                    title=f"Next-Hour Forecast AQI ({pred_aqi_val} · {pred_cat}) exceeds limit",
+                    message=(
+                        f"Estimated next-hour forecast AQI ({pred_aqi_val}, {pred_cat}) from predicted PM2.5/PM10 "
+                        f"exceeds your personalized AQI threshold ({eff_aqi_thresh})."
+                    ),
+                    basis="predicted",
+                    uncertainty_note=unc_note,
+                    pm25_value=pred_pt,
+                    aqi_value=pred_aqi_val,
                 )
 
     if risk_level in ("Elevated", "High"):
@@ -165,8 +254,12 @@ def evaluate_pnecare_alerts(
             "Consider reducing prolonged or heavy outdoor exertion until particulate concentrations decrease.",
             "If you experience coughing, wheezing, or shortness of breath, follow your clinician's asthma/respiratory action plan and seek medical attention if symptoms worsen.",
             "Consider choosing low-exposure routes and wearing a well-fitted N95/KN95 particulate mask outdoors if advised by your clinician.",
-            f"Personalized active PM2.5 threshold: {eff_pm25_thresh:.1f} µg/m³ | PM10 threshold: {eff_pm10_thresh:.1f} µg/m³.",
+            f"Active sensitivity limits — PM2.5: {eff_pm25_thresh:.1f} µg/m³ | PM10: {eff_pm10_thresh:.1f} µg/m³ | AQI: {eff_aqi_thresh}.",
         ]
+    else:
+        guidance.append(
+            f"Active sensitivity limits — PM2.5: {eff_pm25_thresh:.1f} µg/m³ | PM10: {eff_pm10_thresh:.1f} µg/m³ | AQI: {eff_aqi_thresh}."
+        )
 
     history_rows = db.query(Notification).order_by(Notification.created_at.desc()).limit(25).all()
     items = [

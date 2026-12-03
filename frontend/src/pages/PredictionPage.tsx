@@ -17,7 +17,7 @@ import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { vayunetraApi } from '../services/apiClient';
 import type { LocationConfig, RequestedMode } from '../types/api';
-import { formatUtcToLocal, getAqiBadgeStyle } from '../utils/formatters';
+import { describeAqiInPlainLanguage, formatUtcToLocal, getAqiBadgeStyle } from '../utils/formatters';
 
 interface PredictionPageProps {
   location: LocationConfig;
@@ -126,17 +126,31 @@ export function PredictionPage({ location, mode, refreshKey }: PredictionPagePro
           />
 
           <MetricCard
-            title="Projected Indian AQI"
+            title="Next-Hour Forecast AQI"
             value={
               pred.estimated_aqi?.estimated_aqi !== null && pred.estimated_aqi?.estimated_aqi !== undefined
                 ? String(pred.estimated_aqi.estimated_aqi)
                 : 'N/A'
             }
-            subtitle={`Partial PM2.5/PM10 · Driver: ${pred.estimated_aqi?.driving_pollutant ?? '—'}`}
+            subtitle={`Model Est. (PM2.5/PM10) · Driver: ${pred.estimated_aqi?.driving_pollutant ?? '—'}`}
             badge={pred.estimated_aqi?.category ?? 'Unavailable'}
             badgeClass={getAqiBadgeStyle(pred.estimated_aqi?.category ?? '')}
             icon={<Gauge className="w-4 h-4" />}
           />
+        </div>
+      )}
+
+      {pred.status === 'ready' && pred.estimated_aqi && (
+        <div className="surface-card rounded-2xl p-4 sm:p-5 bg-[#F0FDFA]/50 border border-[#99F6E4]/80 space-y-1.5">
+          <div className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0F766E]">
+            Plain-Language Forecast Summary (Not Official Station AQI)
+          </div>
+          <p className="text-sm font-semibold text-[#0F172A]">
+            {describeAqiInPlainLanguage({ aqi: pred.estimated_aqi, isForecast: true }).headline}
+          </p>
+          <p className="text-xs text-[#475569] leading-relaxed">
+            {describeAqiInPlainLanguage({ aqi: pred.estimated_aqi, isForecast: true }).details}
+          </p>
         </div>
       )}
 

@@ -6,7 +6,7 @@ Uses 24-hr averages for PM2.5, PM10, NO2, SO2, NH3, Pb and 8-hr/1-hr for CO & O3
 Sub-index formula: I_p = ((I_hi - I_lo) / (B_hi - B_lo)) * (C_p - B_lo) + I_lo
 """
 
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Literal, Optional, Tuple
 
 from app.schemas import AQIBreakdown
 
@@ -116,6 +116,56 @@ def get_aqi_category(aqi_val: Optional[int]) -> Tuple[str, str]:
     return "Severe", "#7f1d1d"
 
 
+AQI_PLAIN_DESCRIPTIONS: Dict[str, str] = {
+    "Good": "Air quality is clean with minimal health impact; comfortable for normal outdoor activities.",
+    "Satisfactory": "Air quality is acceptable for most people; unusually sensitive individuals may feel mild discomfort.",
+    "Moderately Polluted": "People with asthma, lung or heart conditions, children, and older adults may experience breathing discomfort.",
+    "Poor": "Most people may notice breathing discomfort during prolonged outdoor exertion; sensitive groups should cut back.",
+    "Very Poor": "Unhealthy air quality; prolonged exposure may trigger respiratory symptoms across the general public.",
+    "Severe": "Hazardous air quality; minimize outdoor exposure and follow preventive clinical advice.",
+    "Unavailable": "Air quality category cannot be determined because valid pollutant readings are unavailable.",
+}
+
+POLLUTANT_PLAIN_NAMES: Dict[str, str] = {
+    "PM25": "fine particles (PM2.5)",
+    "PM10": "coarse dust particles (PM10)",
+    "NO2": "nitrogen dioxide (NO2)",
+    "SO2": "sulfur dioxide (SO2)",
+    "CO": "carbon monoxide (CO)",
+    "O3": "ground-level ozone (O3)",
+    "NH3": "ammonia (NH3)",
+    "PB": "lead (Pb)",
+}
+
+
+def get_aqi_plain_explanation(
+    category: str,
+    driving_pollutant: Optional[str],
+    is_partial: bool,
+    context_label: Literal["current", "forecast"] = "current",
+) -> str:
+    """Return a plain-language explanation of what the AQI category and main pollutant mean."""
+    base = AQI_PLAIN_DESCRIPTIONS.get(category, AQI_PLAIN_DESCRIPTIONS["Unavailable"])
+    if category == "Unavailable":
+        return base
+
+    driver_text = ""
+    if driving_pollutant:
+        human_pol = POLLUTANT_PLAIN_NAMES.get(driving_pollutant.upper(), driving_pollutant.upper())
+        driver_text = f" Main driver: {human_pol}."
+
+    scope_text = (
+        " This is a next-hour AI forecast estimate based on predicted PM2.5 and PM10, not an official station AQI."
+        if context_label == "forecast"
+        else (
+            " Calculated as a partial estimate because fewer than 3 CPCB pollutants are available."
+            if is_partial
+            else " Meets CPCB multi-pollutant calculation criteria."
+        )
+    )
+    return f"{base}{driver_text}{scope_text}"
+
+
 def calculate_indian_aqi(
     pm25: Optional[float] = None,
     pm10: Optional[float] = None,
@@ -125,6 +175,7 @@ def calculate_indian_aqi(
     o3: Optional[float] = None,
     nh3: Optional[float] = None,
     pb: Optional[float] = None,
+    context_label: Literal["current", "forecast"] = "current",
 ) -> AQIBreakdown:
     """Calculate overall or partial/estimated Indian AQI per CPCB rules.
 
@@ -163,6 +214,7 @@ def calculate_indian_aqi(
             available_pollutants=[],
             missing_pollutants=missing,
             methodology_note="No valid pollutant readings available for CPCB AQI calculation.",
+            plain_language_summary=get_aqi_plain_explanation(cat, None, True, context_label),
         )
 
     driving_pollutant = max(sub_indices, key=lambda k: sub_indices[k])
@@ -173,15 +225,16 @@ def calculate_indian_aqi(
     meets_official_min = len(sub_indices) >= 3 and has_pm
     is_partial = not meets_official_min
 
+    prefix = "Forecast " if context_label == "forecast" else ""
     if is_partial:
         note = (
-            f"Estimated/Partial AQI computed from {len(sub_indices)} pollutant(s) "
+            f"{prefix}Estimated/Partial AQI computed from {len(sub_indices)} pollutant(s) "
             f"({', '.join(p.upper() for p in available)}). Official CPCB NAQI requires at least 3 "
             "pollutants including PM2.5 or PM10 over standard averaging periods."
         )
     else:
         note = (
-            f"CPCB NAQI computed across {len(sub_indices)} pollutants "
+            f"{prefix}CPCB NAQI computed across {len(sub_indices)} pollutants "
             f"({', '.join(p.upper() for p in available)}); maximum sub-index determines AQI."
         )
 
@@ -195,4 +248,7 @@ def calculate_indian_aqi(
         available_pollutants=[p.upper() for p in available],
         missing_pollutants=[p.upper() for p in missing],
         methodology_note=note,
+        plain_language_summary=get_aqi_plain_explanation(
+            cat, driving_pollutant.upper(), is_partial, context_label
+        ),
     )

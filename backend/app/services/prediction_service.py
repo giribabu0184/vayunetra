@@ -167,7 +167,11 @@ async def generate_next_hour_prediction(
 
     pm25_i = PredictionInterval(**inf["pm25"])
     pm10_i = PredictionInterval(**inf["pm10"])
-    est_aqi = calculate_indian_aqi(pm25=pm25_i.point_estimate, pm10=pm10_i.point_estimate)
+    est_aqi = calculate_indian_aqi(
+        pm25=pm25_i.point_estimate,
+        pm10=pm10_i.point_estimate,
+        context_label="forecast",
+    )
 
     trained_on_synth = bool(inf["trained_on_synthetic"])
     synth_warn = (

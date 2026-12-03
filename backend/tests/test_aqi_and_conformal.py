@@ -46,6 +46,15 @@ def test_conformal_calibration_and_nonnegative_clamping():
     assert low_iv["upper_bound"] > low_iv["point_estimate"]
 
 
+def test_forecast_aqi_distinguished_with_plain_language():
+    res = calculate_indian_aqi(pm25=36.0, pm10=70.0, context_label="forecast")
+    assert res.is_partial_estimate is True
+    assert res.estimated_aqi is not None
+    assert "Forecast Estimated/Partial AQI" in res.methodology_note
+    assert res.plain_language_summary is not None
+    assert "not an official station AQI" in res.plain_language_summary
+
+
 def test_conformal_insufficient_calibration_samples():
     y_true = np.array([20.0, 25.0, 30.0])
     y_pred = np.array([21.0, 24.0, 29.0])

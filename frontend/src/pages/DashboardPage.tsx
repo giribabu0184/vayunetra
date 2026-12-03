@@ -24,6 +24,7 @@ import {
   Radio,
   Wind,
 } from 'lucide-react';
+import { AqiScaleExplainerCard } from '../components/AqiScaleExplainerCard';
 import { DataModeBanner } from '../components/DataModeBanner';
 import { MetricCard } from '../components/MetricCard';
 import { ErrorState, LoadingState } from '../components/StateViews';
@@ -227,12 +228,12 @@ export function DashboardPage({
         />
 
         <MetricCard
-          title="Indian AQI (CPCB)"
+          title="Current AQI (CPCB)"
           value={current.aqi.estimated_aqi !== null ? String(current.aqi.estimated_aqi) : 'N/A'}
           subtitle={
             current.aqi.is_partial_estimate
-              ? `Partial Est. (${current.aqi.driving_pollutant ?? 'None'})`
-              : `Driver: ${current.aqi.driving_pollutant ?? 'None'}`
+              ? `Partial Observed Est. · Driver: ${current.aqi.driving_pollutant ?? 'None'}`
+              : `CPCB Official Min. Met · Driver: ${current.aqi.driving_pollutant ?? 'None'}`
           }
           badge={current.aqi.category}
           badgeClass={getAqiBadgeStyle(current.aqi.category)}
@@ -240,23 +241,45 @@ export function DashboardPage({
         />
 
         <MetricCard
-          title="Next-Hour PM2.5"
+          title="Next-Hour Forecast"
           value={
             prediction.status === 'ready' && prediction.pm25
               ? prediction.pm25.point_estimate.toFixed(1)
               : 'N/A'
           }
-          unit="µg/m³"
+          unit="µg/m³ PM2.5"
           subtitle={
-            prediction.conformal_calibrated && prediction.pm25
-              ? `90% CI: ${prediction.pm25.lower_bound}–${prediction.pm25.upper_bound}`
-              : 'Interval uncalibrated'
+            prediction.status === 'ready' && prediction.pm25
+              ? `${
+                  prediction.estimated_aqi?.estimated_aqi !== null &&
+                  prediction.estimated_aqi?.estimated_aqi !== undefined
+                    ? `Forecast AQI: ${prediction.estimated_aqi.estimated_aqi} (${prediction.estimated_aqi.category}) · `
+                    : ''
+                }${
+                  prediction.conformal_calibrated
+                    ? `90% CI: ${prediction.pm25.lower_bound}–${prediction.pm25.upper_bound}`
+                    : 'Interval uncalibrated'
+                }`
+              : 'Forecast unavailable'
           }
           badge={prediction.model_name ? `Model Estimate · ${prediction.model_name}` : 'Unavailable'}
           badgeClass="bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]"
           icon={<Brain className="w-4 h-4" />}
         />
       </div>
+
+      {/* Plain-Language AQI Explanation, CPCB Scale & Personal Risk Status */}
+      <AqiScaleExplainerCard
+        currentAqi={current.aqi}
+        forecastAqi={prediction.status === 'ready' ? prediction.estimated_aqi : null}
+        weather={current.weather}
+        locationName={current.location_name}
+        nearestStationKm={current.nearest_stations[0]?.distance_km ?? null}
+        isDirectLocalStation={current.is_direct_local_station}
+        pnecareRiskLevel={pnecare.current_risk_level}
+        pnecareTopTip={pnecare.guidance[0]}
+        onOpenPneCare={onNavigate ? () => onNavigate('pnecare') : undefined}
+      />
 
       {/* Quick Navigation Shortcuts (Unified Neutral Editorial Cards) */}
       {onNavigate && (

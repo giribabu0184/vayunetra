@@ -15,7 +15,7 @@ import { ErrorState, LoadingState } from '../components/StateViews';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { vayunetraApi } from '../services/apiClient';
 import type { LocationConfig, RequestedMode } from '../types/api';
-import { formatHourShort, formatUtcToLocal, getAqiBadgeStyle } from '../utils/formatters';
+import { formatHourShort, formatUtcToLocal, getAqiBadgeStyle, describeAqiInPlainLanguage } from '../utils/formatters';
 
 interface LiveAirQualityPageProps {
   location: LocationConfig;
@@ -57,6 +57,15 @@ export function LiveAirQualityPage({ location, mode, refreshKey }: LiveAirQualit
     pm25: p.pm25,
     pm10: p.pm10,
   }));
+
+  const plainAqi = describeAqiInPlainLanguage({
+    aqi: current.aqi,
+    weather: current.weather,
+    locationName: current.location_name,
+    nearestStationKm: current.nearest_stations[0]?.distance_km ?? null,
+    isDirectLocalStation: current.is_direct_local_station,
+    isForecast: false,
+  });
 
   return (
     <div className="space-y-5">
@@ -143,9 +152,11 @@ export function LiveAirQualityPage({ location, mode, refreshKey }: LiveAirQualit
             <Radio className="w-4 h-4 text-[#0F766E]" />
             CPCB Indian AQI Breakdown
           </h3>
-          <div className="rounded-xl bg-slate-50/90 border border-slate-200/80 p-4">
+          <div className="rounded-xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-2">
             <div className="text-xs text-[#64748B]">
-              {current.aqi.is_partial_estimate ? 'Estimated / Partial AQI' : 'Overall AQI'}
+              {current.aqi.is_partial_estimate
+                ? 'Current Observed AQI (Partial Estimate)'
+                : 'Current Observed AQI (Official Criteria Met)'}
             </div>
             <div className="text-3xl font-bold text-[#0F172A] tabular-nums mt-1">
               {current.aqi.estimated_aqi ?? 'N/A'}
@@ -157,6 +168,7 @@ export function LiveAirQualityPage({ location, mode, refreshKey }: LiveAirQualit
                 {current.aqi.category}
               </span>
             </div>
+            <p className="text-xs text-[#475569] leading-relaxed pt-1">{plainAqi.headline}</p>
           </div>
 
           <div className="space-y-2 text-xs">

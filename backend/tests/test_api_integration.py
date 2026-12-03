@@ -217,3 +217,57 @@ def test_prediction_cold_start_with_single_real_observation(client, db_session):
     real_resp = client.get("/api/predictions/next-hour?mode=real")
     assert real_resp.status_code == 200
     assert real_resp.json()["status"] == "insufficient_data"
+
+
+def test_pnecare_triggers_pm10_and_aqi_alerts_without_pm25_spike(db_session):
+    from app.schemas import CurrentAirQualityResponse, NextHourPredictionResponse, PneCareSettingsSchema
+    from app.services.alert_service import evaluate_pnecare_alerts, update_preferences
+    from app.services.aqi_service import calculate_indian_aqi
+
+    update_preferences(
+        db_session,
+        PneCareSettingsSchema(
+            enabled=True,
+            sensitivity_level="general",
+            in_app_notifications=True,
+            browser_notifications=False,
+            pm25_threshold=60.0,
+            pm10_threshold=100.0,
+            aqi_threshold=101,
+            alert_on_predicted=False,
+        ),
+    )
+
+    now = datetime.now(timezone.utc)
+    aqi = calculate_indian_aqi(pm25=12.0, pm10=175.0)
+    current = CurrentAirQualityResponse(
+        location_name="Gudlavalleru Centre",
+        latitude=16.35,
+        longitude=81.05,
+        data_mode="REAL",
+        is_direct_local_station=False,
+        monitoring_gap_notice="Regional station",
+        last_updated_utc=now,
+        pm25=12.0,
+        pm10=175.0,
+        aqi=aqi,
+        nearest_stations=[],
+        search_radius_km=25.0,
+    )
+    pred = NextHourPredictionResponse(
+        status="insufficient_data",
+        target_latitude=16.35,
+        target_longitude=81.05,
+        issued_at_utc=now,
+        target_timestamp_utc=now + timedelta(hours=1),
+        data_mode="REAL",
+        trained_on_synthetic=True,
+        confidence_level=0.90,
+        conformal_calibrated=False,
+        calibration_note="N/A",
+    )
+    res = evaluate_pnecare_alerts(db_session, current, pred)
+    assert res.current_risk_level == "High"
+    titles = [a.title for a in res.history]
+    assert any("PM10" in t for t in titles)
+    assert any("AQI" in t for t in titles)
